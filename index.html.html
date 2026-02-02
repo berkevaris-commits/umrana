@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beni Ne Kadar Tanıyorsun? ❤️</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #fff0f3; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 15px 35px rgba(255, 75, 110, 0.2); text-align: center; max-width: 450px; width: 90%; position: relative; }
+        h2 { color: #ff4d6d; font-size: 22px; margin-top: 10px; }
+        .q-image { width: 100%; height: auto; max-height: 250px; object-fit: cover; border-radius: 15px; margin-bottom: 15px; border: 3px solid #ffb3c1; display: none; }
+        .option { display: block; width: 100%; padding: 12px; margin: 8px 0; border: 2px solid #ffb3c1; border-radius: 12px; cursor: pointer; transition: 0.2s; background: white; font-size: 16px; font-weight: 500; }
+        .option:hover { background-color: #ff4d6d; color: white; border-color: #ff4d6d; }
+        #feedback { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; justify-content: center; align-items: center; font-size: 30px; color: white; z-index: 10; font-weight: bold; border-radius: 20px; padding: 10px; text-align: center; }
+        .correct-bg { background: rgba(76, 175, 80, 0.95); }
+        .wrong-bg { background: rgba(244, 67, 54, 0.95); }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div id="feedback"></div>
+    <div id="quiz-content">
+        <img id="question-img" class="q-image" src="" alt="Görsel">
+        <h2 id="question-text">Sorular Hazırlanıyor...</h2>
+        <div id="options-container"></div>
+    </div>
+    <div id="result-screen" class="hidden">
+        <h2 id="final-text"></h2>
+        <p style="font-size: 50px; margin: 10px 0;">❤️✨🌹</p>
+        <button class="option" onclick="location.reload()">Tekrar Çöz</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "Ali rıza bey'in tahtaya yazdığı şey nedir?",
+            options: ["oguz katil", "oguz götümü parmakladı", "Aguero", "Sucuklu yumurta"],
+            correct: 1,
+            image: "oguz.jpg"
+        },
+        {
+            question: "Sayın guden ailesinin oturduğu malikaneyi koruyan muhafız kimdir?",
+            options: ["Bilal ekşi", "Aguero", "Sayın cumhurbaşkanım", "Bihter"],
+            correct: 2,
+            image: "sayin.jpg"
+        },
+        {
+            question: "Maltepede binasının girişinde ne yazmaktadır?",
+            options: ["De takıntı yapma", "Şüphesiz ki biz onları ibret olsun diye yarattık", "Popişime dokunma", "Bacım"],
+            correct: 1,
+            image: "kadikoy.jpg"
+        }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        const qData = quizData[currentIdx];
+        const imgElement = document.getElementById('question-img');
+        
+        document.getElementById('question-text').innerText = qData.question;
+        
+        if(qData.image) {
+            imgElement.src = qData.image;
+            imgElement.style.display = 'block';
+            imgElement.onerror = () => { imgElement.style.display = 'none'; };
+        } else {
+            imgElement.style.display = 'none';
+        }
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        qData.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option';
+            btn.innerText = opt;
+            btn.onclick = () => handleChoice(i);
+            container.appendChild(btn);
+        });
+    }
+
+    function handleChoice(i) {
+        const feedback = document.getElementById('feedback');
+        const isCorrect = i === quizData[currentIdx].correct;
+        
+        feedback.innerText = isCorrect ? "Ümran(tek doğrum sensin)! 🎉" : "Yo yo de ki! 💔";
+        feedback.className = isCorrect ? "correct-bg" : "wrong-bg";
+        feedback.style.display = 'flex';
+        
+        if(isCorrect) score++;
+        
+        setTimeout(() => {
+            feedback.style.display = 'none';
+            currentIdx++;
+            if(currentIdx < quizData.length) {
+                loadQuestion();
+            } else {
+                showFinalResult();
+            }
+        }, 1200);
+    }
+
+    function showFinalResult() {
+        document.getElementById('quiz-content').classList.add('hidden');
+        const resScreen = document.getElementById('result-screen');
+        resScreen.classList.remove('hidden');
+        document.getElementById('final-text').innerHTML = `Cabin crew slides armed and cross check!(Ümran sen bunu ilk defa duyuyor olabilirsin)<br><br>Skorun: ${quizData.length} / ${score}`;
+    }
+
+    window.onload = loadQuestion;
+</script>
+</body>
+</html>
